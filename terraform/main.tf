@@ -30,7 +30,7 @@ resource "kubernetes_namespace_v1" "holmes" {
 
 data "google_secret_manager_secret_version" "gemini" {
   secret  = var.gemini_secret_name
-  version = "1"
+  version = "2"
 }
 
 resource "kubernetes_secret_v1" "holmes_secret" {

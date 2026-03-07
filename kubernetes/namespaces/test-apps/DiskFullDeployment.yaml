@@ -19,4 +19,4 @@ spec:
         command: ["/bin/sh", "-c", "dd if=/dev/zero of=bigfile bs=1M count=200 && sleep 3600"]
         resources:
           limits:
-            ephemeral-storage: "100Mi"
+            ephemeral-storage: "500Mi"
