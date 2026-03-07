@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-disk-full
+  namespace: ${namespace}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: disk-full
+  template:
+    metadata:
+      labels:
+        app: disk-full
+    spec:
+      containers:
+      - name: filler
+        image: busybox
+        command: ["/bin/sh", "-c", "dd if=/dev/zero of=bigfile bs=1M count=200 && sleep 3600"]
+        resources:
+          limits:
+            ephemeral-storage: "100Mi"

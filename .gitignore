@@ -1,0 +1,16 @@
+# --- IntelliJ & OS ---
+.idea/
+*.iml
+.DS_Store
+
+# --- Terraform (CRITICAL: DO NOT PUSH STATE) ---
+#contains cloud infrastructure secrets/metadata
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl
+*.tfvars
+
+# --- Kubernetes & Secrets ---
+# Keeps  API keys and passwords off GitLab
+*secret.yaml

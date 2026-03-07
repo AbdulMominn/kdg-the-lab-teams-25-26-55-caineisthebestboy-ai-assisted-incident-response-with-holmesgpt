@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-oom
+  namespace: ${namespace}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oom
+  template:
+    metadata:
+      labels:
+        app: oom
+    spec:
+      containers:
+      - name: stress-tool
+        image: polinux/stress
+        resources:
+          limits:
+            memory: "20Mi"
+        command: ["stress", "--vm", "1", "--vm-bytes", "50M"]

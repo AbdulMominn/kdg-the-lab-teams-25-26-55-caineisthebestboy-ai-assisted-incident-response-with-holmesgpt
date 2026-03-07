@@ -1,0 +1,26 @@
+global:
+  resolve_timeout: 5m
+route:
+  receiver: slack-notifications
+  group_by: ['alertname', 'namespace']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 20m
+receivers:
+- name: slack-notifications
+  slack_configs:
+  - api_url: "https://hooks.slack.com/services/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"
+    send_resolved: true
+    title: '{{ or .CommonLabels.alertname "Kubernetes Alert" }} ({{ if eq .Status "firing" }}🔥 FIRING{{ else }}✅ RESOLVED{{ end }})'
+    text: |
+      {{ range .Alerts }}
+      *Alert:* {{ .Labels.alertname }}
+      *Namespace:* {{ .Labels.namespace }}
+      {{ if .Annotations.summary }}
+      *Summary:* {{ .Annotations.summary }}
+      {{ end }}
+      {{ if .Annotations.description }}
+      *Description:* {{ .Annotations.description }}
+      {{ end }}
+      ---
+      {{ end }}

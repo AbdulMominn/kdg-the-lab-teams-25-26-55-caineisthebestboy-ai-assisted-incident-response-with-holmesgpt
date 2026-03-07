@@ -1,0 +1,20 @@
+additionalEnvVars:
+  - name: GEMINI_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: holmes-secrets
+        key: gemini-api-key
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "512Mi"
+  limits:
+    cpu: "500m"
+    memory: "1Gi"
+
+modelList:
+  gemini-flash-2.5:
+    api_key: "{{ env.GEMINI_API_KEY }}"
+    model: gemini/gemini-2.5-flash
+    temperature: 0

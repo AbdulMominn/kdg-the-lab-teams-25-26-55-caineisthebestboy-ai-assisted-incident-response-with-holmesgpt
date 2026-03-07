@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-pull-fail
+  namespace: ${namespace}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pull-fail
+  template:
+    metadata:
+      labels:
+        app: pull-fail
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:this-tag-does-not-exist
