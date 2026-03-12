@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cpu-throttle-test
+  namespace: ${namespace}  # replace with your namespace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cpu-throttle
+  template:
+    metadata:
+      labels:
+        app: cpu-throttle
+    spec:
+      containers:
+        - name: prime-calc
+          image: python:3.11-slim
+          command: ["python", "-u", "-c"]
+          args:
+            - |
+              import math, time
+              def is_prime(n):
+                  if n < 2: return False
+                  for i in range(2, int(n**0.5)+1):
+                      if n % i == 0: return False
+                  return True
+              n = 1
+              while True:
+                  is_prime(n)
+                  n += 1
+                  time.sleep(0.0001)  # tiny sleep to avoid 100% CPU but still heavy
+          resources:
+            limits:
+              cpu: "10m"       # extremely low to trigger throttling
+            requests:
+              cpu: "10m"
+

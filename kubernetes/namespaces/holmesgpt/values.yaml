@@ -4,6 +4,17 @@ additionalEnvVars:
       secretKeyRef:
         name: holmes-secrets
         key: gemini-api-key
+  - name: TOOL_SCHEMA_NO_PARAM_OBJECT_IF_NO_PARAMS
+    value: "true"
+
+modelList:
+    gemini-flash-2.5:
+      api_key: "{{ env.GEMINI_API_KEY }}"
+      model: gemini/gemini-2.5-flash
+      temperature: 1
+
+config:
+  model: gemini/gemini-2.5-flash # default llm
 
 resources:
   requests:
@@ -12,9 +23,3 @@ resources:
   limits:
     cpu: "500m"
     memory: "1Gi"
-
-modelList:
-  gemini-flash-2.5:
-    api_key: "{{ env.GEMINI_API_KEY }}"
-    model: gemini/gemini-2.5-flash
-    temperature: 0

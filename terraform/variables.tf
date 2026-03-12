@@ -18,6 +18,7 @@ variable "holmesgpt_namespace_v1" {
   type        = string
   default     = "holmesgpt"
 }
+
 variable "gemini_secret_name" {
   description = "Name of Gemini API key secret in GSM"
   type        = string
@@ -31,6 +32,7 @@ variable "test_yaml_path" {
   default     = "../kubernetes/namespaces/test-apps"
 }
 
+
 variable "monitoring_yaml_path" {
   description = "The path of the folder containing YAMLs for configuring the monitoring stack"
   type        = string
@@ -41,6 +43,7 @@ variable "holmes_yaml_path" {
   type        = string
   default     = "../kubernetes/namespaces/holmesgpt"
 }
+
 variable "region" {
   description = "The region of the GCP project"
   type        = string

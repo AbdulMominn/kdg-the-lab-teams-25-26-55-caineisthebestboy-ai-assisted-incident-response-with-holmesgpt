@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: init-fail-test
+  namespace: ${namespace}  # replace with your namespace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: init-fail
+  template:
+    metadata:
+      labels:
+        app: init-fail
+    spec:
+      initContainers:
+        - name: wait-for-db
+          image: busybox
+          command:
+            - sh
+            - -c
+            - |
+              echo "Waiting for db-service:5432..."
+              until nc -z db-service 5432; do
+                echo "db-service not ready, sleeping..."
+                sleep 2
+              done
+      containers:
+        - name: main-app
+          image: busybox
+          command: ["/bin/sh", "-c", "echo Main container started && sleep 3600"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "100m"
+              memory: "128Mi"

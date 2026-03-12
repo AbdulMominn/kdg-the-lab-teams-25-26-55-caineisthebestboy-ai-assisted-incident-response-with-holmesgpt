@@ -78,7 +78,6 @@ resource "kubernetes_manifest" "test_apps" {
 
 
 
-
 resource "helm_release" "kube_prometheus_stack" {
   name       = "lab-project"
   namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
@@ -117,7 +116,7 @@ resource "helm_release" "holmes" {
 
   depends_on = [
     kubernetes_namespace_v1.holmes,
-    kubernetes_secret_v1.holmes_secret
+    kubernetes_secret_v1.holmes_secret,
   ]
 }
 
@@ -125,4 +124,3 @@ resource "helm_release" "holmes" {
 ############################
 # SERVICE (to expose pods)
 ############################
-

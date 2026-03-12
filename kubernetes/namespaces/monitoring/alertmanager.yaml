@@ -6,6 +6,8 @@ route:
   group_wait: 30s
   group_interval: 5m
   repeat_interval: 20m
+  routes:
+    - receiver: holmes-webhook
 receivers:
 - name: slack-notifications
   slack_configs:
@@ -24,3 +26,8 @@ receivers:
       {{ end }}
       ---
       {{ end }}
+
+- name: holmes-webhook
+  webhook_configs:
+    - url: 'http://holmes-gpt-holmes.holmesgpt.svc.cluster.local:80/webhook'
+      send_resolved: true

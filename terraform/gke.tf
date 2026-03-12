@@ -10,7 +10,9 @@ resource "google_container_cluster" "test_cluster" {
   deletion_protection = false
 
   node_config {
-    machine_type = "e2-small"  # cheap testing node
+    machine_type = "e2-medium"
+    preemptible  = true
+    disk_size_gb = 30
   }
 }
 

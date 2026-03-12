@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: verbose-logs-test
+  namespace: ${namespace}  # replace with your namespace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: verbose-logs
+  template:
+    metadata:
+      labels:
+        app: verbose-logs
+    spec:
+      containers:
+        - name: noisy-app
+          image: python:3.11-slim
+          command: ["python", "-u", "-c"]
+          args:
+            - |
+              import time
+              for i in range(10000):
+                  print(f"INFO: Processing item {i}...")
+                  time.sleep(0.001)  # optional: slow down printing
+              raise Exception("Critical failure at end of log")
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
