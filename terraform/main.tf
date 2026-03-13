@@ -120,7 +120,14 @@ resource "helm_release" "holmes" {
   ]
 }
 
+resource "kubernetes_manifest" "adapter_deployment" {
+  manifest = yamldecode(file("${path.module}/${var.holmes_yaml_path}/holmesgpt-adapter.yaml"))
+}
+
 
 ############################
 # SERVICE (to expose pods)
 ############################
+resource "kubernetes_manifest" "adapter_service" {
+  manifest = yamldecode(file("${path.module}/${var.holmes_yaml_path}/adapter-service.yaml"))
+}

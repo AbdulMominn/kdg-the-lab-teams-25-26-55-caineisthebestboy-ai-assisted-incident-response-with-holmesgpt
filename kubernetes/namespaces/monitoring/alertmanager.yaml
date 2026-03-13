@@ -29,5 +29,5 @@ receivers:
 
 - name: holmes-webhook
   webhook_configs:
-    - url: 'http://holmes-gpt-holmes.holmesgpt.svc.cluster.local:80/webhook'
+    - url: "http://holmes-adapter.holmesgpt.svc.cluster.local:8080/alert"
       send_resolved: true
