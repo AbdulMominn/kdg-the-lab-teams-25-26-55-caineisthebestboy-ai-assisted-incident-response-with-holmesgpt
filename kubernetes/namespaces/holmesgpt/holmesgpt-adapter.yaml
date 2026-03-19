@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: adapter
-          image: abdulmomin007/holmes-adapter@sha256:46ac3588a4ed4970d492c4d2661d2a724968680412cd16cc46c441f553c01e16
+          image: abdulmomin007/holmes-adapter@sha256:f8dc88236aa3a638ad4dd09a0da5766508450e0a622d825f44d42e4748df779c
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
