@@ -1,93 +1,209 @@
-# AI-Assisted Incident Response with HolmesGPT
+# 🤖 AI-Assisted Incident Response with HolmesGPT
 
+This project deploys a full Kubernetes-based observability and automated incident investigation stack using **HolmesGPT**, **Prometheus**, and **Alertmanager** on **Google Kubernetes Engine (GKE)** via Terraform.
 
+It automatically detects alerts, analyzes them using AI, and sends actionable insights directly to Slack.
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 🚀 Architecture Overview
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **GKE Cluster**: Provisioned entirely via Terraform.
+- **kube-prometheus-stack** for monitoring:
+    - Prometheus
+    - Alertmanager
+    - Grafana
+- **HolmesGPT**: AI-powered incident investigation.
+- **Custom Flask Adapter**:
+    - Receives webhooks from Alertmanager.
+    - Formats and sends data to HolmesGPT.
+    - Posts the resulting analysis to Slack.
 
-## Add your files
+---
 
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 📁 Project Structure
 
-```
-cd existing_repo
-git remote add origin https://gitlab.com/kdg-ti/the-lab/teams-25-26/55-caineisthebestboy/ai-assisted-incident-response-with-holmesgpt.git
-git branch -M main
-git push -uf origin main
-```
+```text
+.
+├── kubernetes/
+│   ├── namespaces/
+│   │   ├── holmesgpt/
+│   │   │   ├── adapter-service.yaml
+│   │   │   ├── holmesgpt-adapter.yaml
+│   │   │   └── values.yaml
+│   │   ├── monitoring/
+│   │   │   ├── alertmanager.yaml
+│   │   │   └── values.yaml
+│   │   └── test-apps/
+│
+├── scripts/
+│   ├── Dockerfile
+│   ├── adapter.py
+│   └── requirements.txt
+│
+├── terraform/
+│   ├── main.tf
+│   ├── gke.tf
+│   ├── providers.tf
+│   ├── variables.tf
+│   └── outputs.tf
+│
+└── README.md
+⚙️ Prerequisites
+Before you begin, ensure you have the following installed and configured:
 
-## Integrate with your tools
+Terraform
 
-* [Set up project integrations](https://gitlab.com/kdg-ti/the-lab/teams-25-26/55-caineisthebestboy/ai-assisted-incident-response-with-holmesgpt/-/settings/integrations)
+Google Cloud CLI (gcloud)
 
-## Collaborate with your team
+kubectl
 
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Helm
 
-## Test and Deploy
+A GCP project with billing enabled.
 
-Use the built-in continuous integration in GitLab.
+🏗️ Deployment
+1. Initialize Terraform
+Bash
+cd terraform
+terraform init
+2. Apply Infrastructure
+Bash
+terraform apply
+This command will:
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Create a GKE cluster and set up networking.
 
-***
+Deploy the Prometheus monitoring stack.
 
-# Editing this README
+Deploy HolmesGPT and the Adapter service.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Apply the necessary Kubernetes resources.
 
-## Suggestions for a good README
+🔐 Secrets
+The system securely pulls the required API keys from Google Secret Manager.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Secret name (default): openai-api-key
 
-## Name
-Choose a self-explaining name for your project.
+Injected into Kubernetes as: holmes-secrets
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+🔌 Connect to the Cluster
+After the deployment finishes, configure kubectl to interact with your new cluster:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Bash
+gcloud container clusters get-credentials terraform-test-cluster \
+  --region europe-west1 \
+  --project holmesgpt
+📊 Access Monitoring Stack
+Alertmanager
+To view the Alertmanager dashboard:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Bash
+kubectl port-forward -n monitoring svc/lab-project-kube-prometheu-alertmanager 9093
+Open your browser to: http://localhost:9093
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Prometheus
+To view the Prometheus dashboard:
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Bash
+kubectl port-forward -n monitoring svc/lab-project-kube-prometheu-prometheus 9090:9090
+Open your browser to: http://localhost:9090
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+🤖 Adapter Service
+The adapter is a custom Flask service that bridges Alertmanager and HolmesGPT.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Key Features:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Webhook Receiver: Receives raw alerts from Alertmanager.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Smart Filtering: Skips noisy/default alerts (e.g., Watchdog, InfoInhibitor).
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Deduplication: Implements a 5-minute cache to prevent spamming the AI or Slack.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Slack Integration: Delivers the final, human-readable analysis directly to your Slack channel.
 
-## License
-For open source projects, say how it is licensed.
+Detailed Logging: Provides full visibility into the alert pipeline.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+📜 Viewing Logs
+Monitor the services to see alerts being processed in real-time.
+
+Adapter Logs:
+
+Bash
+kubectl logs deploy/holmes-adapter -n holmesgpt -f
+HolmesGPT Logs:
+
+Bash
+kubectl logs deploy/holmes-gpt-holmes -n holmesgpt -f
+These logs will show received alerts, triggered investigations, responses from HolmesGPT, and Slack delivery statuses.
+
+🌐 Service Endpoints
+The Adapter service exposes the following endpoints:
+
+/health → standard health check.
+
+/alert → receives Alertmanager webhooks.
+
+🐳 Docker
+The Adapter container is built using the following Dockerfile:
+
+Dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+COPY adapter.py .
+
+RUN pip install -r requirements.txt
+
+EXPOSE 8080
+
+CMD ["python","adapter.py"]
+🔁 Workflow
+Detection: Prometheus detects an issue in the cluster.
+
+Routing: Alertmanager routes the alert to the Flask Adapter.
+
+Filtration: Adapter processes, deduplicates, and sends the data to HolmesGPT.
+
+Analysis: HolmesGPT investigates the root cause using AI.
+
+Notification: The final analysis and remediation steps are posted to Slack.
+
+🧩 Customization
+You can easily adapt this project to your specific needs by modifying:
+
+Alert Filtering: Adjust the SKIP_ALERTS variable in adapter.py.
+
+Cache Duration: Change the CACHE_TTL in adapter.py to tune deduplication.
+
+Slack Integration: Update the Slack webhook URL.
+
+Helm Values: Tweak configurations for monitoring and HolmesGPT in the /kubernetes manifests.
+
+🛑 Cleanup
+To tear down the cluster and destroy all provisioned resources to avoid further GCP charges:
+
+Bash
+cd terraform
+terraform destroy
+📌 Notes
+Cost Efficiency: The Terraform configuration uses preemptible nodes to keep experimentation costs low.
+
+Purpose: Designed primarily for learning, testing, and experimentation.
+
+Future Extensions: Can be easily extended to include auto-remediation scripts, integration with incident tracking tools (like Jira/PagerDuty), or multi-cluster support.
+
+🧪 Test Scenarios
+
+Scenario	        File	                              Description
+CrashLoop	        crashloopDeployment.yaml	            Exit code 1 crash
+OOMKilled	        testOOMDeployment.yaml	                Memory limit exceeded
+ImagePullBackOff	pullFailDeployment.yaml	                Invalid image
+Init Failure	    initContainerFailDeployment.yaml        Dependency missing
+CPU Throttling	    cpuThrottlingDeployment.yaml	        Very low CPU
+Disk Full	        DiskFullDeployment.yaml	                Storage exhaustion
+Verbose Logs	    logsTestingDeployment.yaml	            10k log lines
+Secret Leakage	    secretKeyLeakDeployment.yaml	        Logs secrets
+Healthy Baseline	nginxDeployment.yaml	                Control test
